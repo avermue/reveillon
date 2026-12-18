@@ -154,10 +154,10 @@ const firebaseConfig = {
 /* =========================================================================== */
 
 {
-const DAYS=[['2026-12-28','lun. 28 déc.','lun 28'],['2026-12-29','mar. 29 déc.','mar 29'],['2026-12-30','mer. 30 déc.','mer 30'],['2026-12-31','jeu. 31 déc.','jeu 31'],['2027-01-01','ven. 1er janv.','ven 1er'],['2027-01-02','sam. 2 janv.','sam 2'],['2027-01-03','dim. 3 janv.','dim 3']];
+const DAYS=[['2026-12-31','jeu. 31 déc.','jeu 31'],['2027-01-01','ven. 1er janv.','ven 1er'],['2027-01-02','sam. 2 janv.','sam 2'],['2027-01-03','dim. 3 janv.','dim 3']];
 const SLOTS=['matin','midi','après-midi','soir'];
 const CATS=['Boissons','Salé','Sucré','Matériel','Autre'];
-const NY=3;
+const NY=0;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -175,9 +175,10 @@ $('fw').innerHTML=s})();
 const dayOpts=DAYS.map((d,i)=>`<option value="${i}">${d[1]}</option>`).join('');
 const slotOpts=SLOTS.map((s,i)=>`<option value="${i}">${s}</option>`).join('');
 $('aDay').innerHTML=dayOpts;$('dDay').innerHTML=dayOpts;$('aSlot').innerHTML=slotOpts;$('dSlot').innerHTML=slotOpts;
-function resetForm(){editing=null;$('fName').value='';$('fCount').value=1;$('fKids').value=0;$('aDay').value=NY;$('aSlot').value=2;$('dDay').value=NY+1;$('dSlot').value=2;$('fNote').value='';$('itemRows').innerHTML='';addItemRow();$('formTitle').textContent='Ta venue';$('cancelEdit').hidden=true;$('saveBtn').textContent='Enregistrer'}
-function addItemRow(t='',c='Boissons'){const d=document.createElement('div');d.className='item';
-d.innerHTML=`<input aria-label="Ce que tu apportes" maxlength="80" placeholder="ex. 2 bouteilles de crémant"><select aria-label="Catégorie">${CATS.map(x=>`<option>${x}</option>`).join('')}</select><button type="button" aria-label="Retirer">✕</button>`;
+function resetForm(){editing=null;$('fName').value='';$('fCount').value=1;$('fKids').value=0;$('aDay').value=NY;$('aSlot').value=2;$('dDay').value=NY+1;$('dSlot').value=2;$('fNote').value='';$('itemRows').innerHTML='';defaultRows();$('formTitle').textContent='Ta venue';$('cancelEdit').hidden=true;$('saveBtn').textContent='Enregistrer'}
+function defaultRows(){addItemRow('','Salé','ex. une quiche');addItemRow('','Boissons','ex. 2 bouteilles de crémant')}
+function addItemRow(t='',c='Autre',ph='ex. des guirlandes'){const d=document.createElement('div');d.className='item';
+d.innerHTML=`<input aria-label="Ce que tu apportes" maxlength="80" placeholder="${ph}"><select aria-label="Catégorie">${CATS.map(x=>`<option>${x}</option>`).join('')}</select><button type="button" aria-label="Retirer">✕</button>`;
 d.querySelector('input').value=t;d.querySelector('select').value=CATS.includes(c)?c:'Autre';d.querySelector('button').onclick=()=>d.remove();$('itemRows').appendChild(d)}
 $('addItem').onclick=()=>addItemRow();
 $('cancelEdit').onclick=()=>{resetForm();setMsg('')};
@@ -203,7 +204,7 @@ function render(){
   /* timeline */
   if(!loaded){}else if(!valid.length){$('tl').innerHTML='<div class="empty" style="grid-column:1/-1">Personne n\'a encore répondu. Sois le premier ou la première, en bas de la page.</div>';$('nights').innerHTML=''}
   else{
-    let lo=2,hi=4;for(const g of valid){const [a,d]=idx(g);lo=Math.min(lo,a>>2);hi=Math.max(hi,d>>2)}
+    let lo=0,hi=1;for(const g of valid){const [a,d]=idx(g);lo=Math.min(lo,a>>2);hi=Math.max(hi,d>>2)}
     const n=hi-lo+1,tot=n*4;
     let h=`<div></div><div class="days" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${DAYS.slice(lo,hi+1).map((d,i)=>`<span class="${lo+i===NY?'ny':''}">${d[2]}</span>`).join('')}</div>`;
     const sorted=[...valid].sort((x,y)=>idx(x)[0]-idx(y)[0]);
@@ -238,7 +239,7 @@ $('cards').addEventListener('click',async e=>{
   if(ed){const g=guests.find(x=>x.id===ed.dataset.ed);if(!g)return;editing=g.id;
     $('fName').value=g.name||'';$('fCount').value=ad(g);$('fKids').value=kid(g);
     const [a,d]=idx(g);if(a>=0){$('aDay').value=a>>2;$('aSlot').value=a&3}if(d>=0){$('dDay').value=d>>2;$('dSlot').value=d&3}
-    $('fNote').value=g.note||'';$('itemRows').innerHTML='';(g.items||[]).forEach(it=>addItemRow(it.t,it.c));if(!(g.items||[]).length)addItemRow();
+    $('fNote').value=g.note||'';$('itemRows').innerHTML='';(g.items||[]).forEach(it=>addItemRow(it.t,it.c));if(!(g.items||[]).length)defaultRows();
     $('formTitle').textContent='Modifier : '+(g.name||'');$('cancelEdit').hidden=false;$('saveBtn').textContent='Enregistrer les modifications';setMsg('');
     $('formBand').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$('fName').focus({preventScroll:true})}
   if(del){const id=del.dataset.del;if(confirmDel!==id){confirmDel=id;render();return}
