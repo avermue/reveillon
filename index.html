@@ -9,6 +9,7 @@
 <style>
 :root{color-scheme:dark;--bg:#1d1238;--card:#2a1c4f;--card2:#34245e;--ink:#fbf4ff;--mute:#c9bce6;--line:rgba(255,255,255,.14);--acc:#ff7a59;--mint:#7be3c6;--lil:#b9a6ff}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
 h1,h2{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
 h1{font-size:clamp(36px,6vw,56px)}
@@ -78,7 +79,7 @@ footer{color:var(--mute);font-size:13px}
 <section class="band"><div class="wrap hero">
   <div>
     <h1>Le réveillon, qui vient&nbsp;?</h1>
-    <p>Indique quand tu arrives, quand tu repars et ce que tu apportes. Pour changer ta réponse, remets simplement le même nom : elle remplace l'ancienne.</p>
+    <p>Indique quand tu arrives, quand tu repars et ce que tu apportes. Pour changer ta réponse, remets simplement le même nom : elle remplace l'ancienne. Réponses possibles jusqu'au 1er janvier inclus.</p>
     <div class="status" id="status"><i></i><span>Chargement…</span></div>
     <div class="figs">
       <div><b id="fPeople">0</b><span id="fPeopleTxt">personnes attendues</span></div>
@@ -127,7 +128,6 @@ footer{color:var(--mute);font-size:13px}
       <div id="itemRows" style="display:grid;gap:8px"></div>
       <div><button type="button" id="addItem">+ Ajouter quelque chose</button></div>
     </fieldset>
-    <label>Un mot (régime, contrainte, covoiturage…)<textarea id="fNote" rows="2" maxlength="300"></textarea></label>
     <div class="acts">
       <button class="pri" type="submit" id="saveBtn">Enregistrer</button>
       <button type="button" id="cancelEdit" hidden>Annuler la modification</button>
@@ -161,7 +161,9 @@ const NY=0;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-let guests=[],canWrite=true,db=null,editing=null,loaded=false,confirmDel=null;
+/* Fermeture des réponses : même date que les règles Firestore (2 janvier 2027, 0 h UTC) */
+const CLOSE=Date.UTC(2027,0,2);
+let guests=[],canWrite=Date.now()<CLOSE,db=null,editing=null,loaded=false,confirmDel=null;
 
 /* fireworks */
 (()=>{const cols=['#ff7a59','#7be3c6','#b9a6ff','#ffd1e0'];const bursts=[[120,110,80,0],[285,80,62,1],[300,215,48,2],[150,225,36,3],[215,150,22,0]];let s='';
@@ -175,7 +177,7 @@ $('fw').innerHTML=s})();
 const dayOpts=DAYS.map((d,i)=>`<option value="${i}">${d[1]}</option>`).join('');
 const slotOpts=SLOTS.map((s,i)=>`<option value="${i}">${s}</option>`).join('');
 $('aDay').innerHTML=dayOpts;$('dDay').innerHTML=dayOpts;$('aSlot').innerHTML=slotOpts;$('dSlot').innerHTML=slotOpts;
-function resetForm(){editing=null;$('fName').value='';$('fCount').value=1;$('fKids').value=0;$('aDay').value=NY;$('aSlot').value=2;$('dDay').value=NY+1;$('dSlot').value=2;$('fNote').value='';$('itemRows').innerHTML='';defaultRows();$('formTitle').textContent='Ta venue';$('cancelEdit').hidden=true;$('saveBtn').textContent='Enregistrer'}
+function resetForm(){editing=null;$('fName').value='';$('fCount').value=1;$('fKids').value=0;$('aDay').value=NY;$('aSlot').value=2;$('dDay').value=NY+1;$('dSlot').value=2;$('itemRows').innerHTML='';defaultRows();$('formTitle').textContent='Ta venue';$('cancelEdit').hidden=true;$('saveBtn').textContent='Enregistrer'}
 function defaultRows(){addItemRow('','Salé','ex. une quiche');addItemRow('','Boissons','ex. 2 bouteilles de crémant')}
 function addItemRow(t='',c='Autre',ph='ex. des guirlandes'){const d=document.createElement('div');d.className='item';
 d.innerHTML=`<input aria-label="Ce que tu apportes" maxlength="80" placeholder="${ph}"><select aria-label="Catégorie">${CATS.map(x=>`<option>${x}</option>`).join('')}</select><button type="button" aria-label="Retirer">✕</button>`;
@@ -193,7 +195,8 @@ function setMsg(t,err){$('msg').textContent=t;$('msg').className='msg'+(err?' er
 function render(){
   const editable=canWrite;
   const st=$('status');
-  st.querySelector('span').textContent=!loaded?'Chargement…':guests.length?`${guests.length} réponse${guests.length>1?'s':''}, mises à jour en direct`:'En attente des premières réponses';
+  st.className='status'+(canWrite?'':' frozen');
+  st.querySelector('span').textContent=!loaded?'Chargement…':!canWrite?`Réponses closes · ${guests.length} réponse${guests.length>1?'s':''}`:guests.length?`${guests.length} réponse${guests.length>1?'s':''}, mises à jour en direct`:'En attente des premières réponses';
   const valid=guests.filter(g=>{const [a,d]=idx(g);return a>=0&&d>=a});
   $('fPeople').textContent=guests.reduce((s,g)=>s+ppl(g),0);
   const nk=guests.reduce((s,g)=>s+kid(g),0);$('fPeopleTxt').textContent=nk?`personnes attendues, dont ${nk} enfant${nk>1?'s':''}`:'personnes attendues';
@@ -225,12 +228,11 @@ function render(){
   if(loaded){$('cards').innerHTML=guests.length?guests.map(g=>`<div class="card"><h3>${esc(g.name)}${ppl(g)>1||kid(g)?` <small style="color:var(--mute);font-weight:400">(${compo(g)})</small>`:''}</h3>
     <p>Arrive ${esc(when(g.arr))}<br>Repart ${esc(when(g.dep))}</p>
     ${(g.items||[]).length?`<div class="chips">${g.items.map(it=>`<span>${esc(it.t)}</span>`).join('')}</div>`:''}
-    ${g.note?`<p>${esc(g.note)}</p>`:''}
     ${editable?`<div class="acts"><button type="button" data-ed="${esc(g.id)}">Modifier</button><button type="button" class="${confirmDel===g.id?'warn':''}" data-del="${esc(g.id)}">${confirmDel===g.id?'Confirmer la suppression':'Supprimer'}</button></div>`:''}</div>`).join(''):'<div class="empty">Aucune réponse pour l\'instant.</div>'}
 
   $('f').hidden=!editable;
   const note=$('formNote');
-  if(!canWrite){note.hidden=false;note.textContent='Tu peux consulter la page, mais ton accès ne permet pas d\'enregistrer. Demande à l\'organisateur de te donner les droits de modification.'}
+  if(!canWrite){note.hidden=false;note.textContent='Les réponses sont closes : tu peux consulter la page, mais plus la modifier. Contacte l\'organisateur si besoin.'}
   else note.hidden=true;
 }
 
@@ -239,7 +241,7 @@ $('cards').addEventListener('click',async e=>{
   if(ed){const g=guests.find(x=>x.id===ed.dataset.ed);if(!g)return;editing=g.id;
     $('fName').value=g.name||'';$('fCount').value=ad(g);$('fKids').value=kid(g);
     const [a,d]=idx(g);if(a>=0){$('aDay').value=a>>2;$('aSlot').value=a&3}if(d>=0){$('dDay').value=d>>2;$('dSlot').value=d&3}
-    $('fNote').value=g.note||'';$('itemRows').innerHTML='';(g.items||[]).forEach(it=>addItemRow(it.t,it.c));if(!(g.items||[]).length)defaultRows();
+    $('itemRows').innerHTML='';(g.items||[]).forEach(it=>addItemRow(it.t,it.c));if(!(g.items||[]).length)defaultRows();
     $('formTitle').textContent='Modifier : '+(g.name||'');$('cancelEdit').hidden=false;$('saveBtn').textContent='Enregistrer les modifications';setMsg('');
     $('formBand').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$('fName').focus({preventScroll:true})}
   if(del){const id=del.dataset.del;if(confirmDel!==id){confirmDel=id;render();return}
@@ -258,7 +260,7 @@ $('f').addEventListener('submit',async e=>{e.preventDefault();if(!db){setMsg('Co
   if(d<a){setMsg('Le départ doit être après l\'arrivée.',true);return}
   const items=[...$('itemRows').children].map(r=>({t:r.querySelector('input').value.trim(),c:r.querySelector('select').value})).filter(x=>x.t);
   const old=editing?guests.find(x=>x.id===editing):null;
-  const body={name,n:nA,k:nK,arr:{d:DAYS[a>>2][0],s:a&3},dep:{d:DAYS[d>>2][0],s:d&3},items,note:$('fNote').value.trim(),created:old?.created||Date.now(),updated:Date.now()};
+  const body={name,n:nA,k:nK,arr:{d:DAYS[a>>2][0],s:a&3},dep:{d:DAYS[d>>2][0],s:d&3},items,created:old?.created||Date.now(),updated:Date.now()};
   $('saveBtn').disabled=true;
   const key=slug(name);const prev=guests.find(x=>x.id===key);if(prev&&!old)body.created=prev.created||body.created;
   try{await setDoc(doc(db,'guests',key),body);if(editing&&editing!==key)await deleteDoc(doc(db,'guests',editing));resetForm();setMsg(prev&&!old?'Réponse existante au même nom remplacée.':'C\'est noté, merci !')}
