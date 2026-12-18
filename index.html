@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Organisation du réveillon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d1238;--card:#2a1c4f;--card2:#34245e;--ink:#fbf4ff;--mute:#c9bce6;--line:rgba(255,255,255,.14);--acc:#ff7a59;--mint:#7be3c6;--lil:#b9a6ff}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,56px)}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:18px}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem)}
+.hero p{color:var(--mute);font-size:17px;max-width:34em;margin:14px 0 0}
+.hero svg{width:100%;height:auto;max-height:300px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.hero svg{order:-1;max-height:170px}}
+.status{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:6px 14px;border-radius:99px;background:var(--card2);font-size:14px}
+.status i{width:9px;height:9px;border-radius:50%;background:var(--mint)}
+.status.frozen i{background:var(--acc)}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px}
+.figs div{border-top:1px solid var(--line);padding-top:10px}
+.figs b{display:block;font-family:Gloock,Georgia,serif;font-weight:400;font-size:clamp(30px,5vw,46px);line-height:1}
+.figs span{color:var(--mute);font-size:14px}
+.alt{background:var(--card)}
+.tl{overflow-x:auto}
+.tlg{min-width:520px;display:grid;grid-template-columns:150px minmax(0,1fr);row-gap:8px;align-items:center}
+.days{display:grid;font-size:13px;color:var(--mute)}
+.days span{border-left:1px solid var(--line);padding-left:6px}
+.days span.ny{color:var(--acc);font-weight:700}
+.who{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:10px}
+.who small{color:var(--mute);font-weight:400}
+.track{position:relative;height:30px;border-radius:8px;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--dw) - 1px),var(--line) calc(var(--dw) - 1px) var(--dw))}
+.bar{position:absolute;top:4px;bottom:4px;border-radius:6px;background:linear-gradient(90deg,var(--lil),var(--mint))}
+.nights{display:grid;gap:8px;margin-top:8px}
+.night{display:grid;grid-template-columns:150px minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}
+.night .b{height:14px;border-radius:7px;background:var(--card2);overflow:hidden}
+.night .b i{display:block;height:100%;background:var(--acc)}
+.night .n{text-align:right;font-weight:700}
+@media(max-width:520px){.night{grid-template-columns:110px minmax(0,1fr) 2.5em}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px}
+.cat h3{font-size:15px;color:var(--mint);margin:0 0 8px;font-weight:700}
+.cat ul{list-style:none;margin:0;padding:0}
+.cat li{padding:7px 0;border-bottom:1px solid var(--line)}
+.cat li small{color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--card2);border-radius:14px;padding:16px}
+.card h3{margin:0;font-size:19px}
+.card p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips span{background:rgba(255,255,255,.08);border-radius:99px;padding:3px 10px;font-size:14px}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;padding:0 16px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#2a0d05;font-weight:700}
+button.warn{border-color:var(--acc);color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+form{display:grid;gap:16px;max-width:720px}
+label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0;display:grid;gap:12px}
+legend{padding:0 6px;font-weight:500}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 140px 44px;gap:8px}
+.item button{padding:0}
+.msg{min-height:1.5em;color:var(--mint)}
+.msg.err{color:var(--acc)}
+.note{color:var(--mute);font-size:15px}
+.empty{color:var(--mute);padding:20px 0}
+footer{color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="wrap hero">
+  <div>
+    <h1>Le réveillon, qui vient&nbsp;?</h1>
+    <p>Indique quand tu arrives, quand tu repars et ce que tu apportes. Pour changer ta réponse, remets simplement le même nom : elle remplace l'ancienne.</p>
+    <div class="status" id="status"><i></i><span>Chargement…</span></div>
+    <div class="figs">
+      <div><b id="fPeople">0</b><span id="fPeopleTxt">personnes attendues</span></div>
+      <div><b id="fNY">0</b><span>le soir du 31</span></div>
+      <div><b id="fItems">0</b><span>choses apportées</span></div>
+    </div>
+  </div>
+  <svg id="fw" viewBox="0 0 400 300" aria-hidden="true"></svg>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Qui est là, et quand</h2>
+  <div class="tl"><div class="tlg" id="tl"><div class="empty" style="grid-column:1/-1">Chargement des réponses…</div></div></div>
+  <h2 style="margin-top:36px">Couchages par nuit</h2>
+  <div class="nights" id="nights"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Ce qu'on apporte</h2>
+  <div class="cols" id="items"></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Les réponses</h2>
+  <div class="cards" id="cards"></div>
+</div></section>
+
+<section class="band" id="formBand"><div class="wrap">
+  <h2 id="formTitle">Ta venue</h2>
+  <p class="note" id="formNote" hidden></p>
+  <form id="f" novalidate>
+    <div class="row">
+      <label>Nom (ou noms du groupe)<input id="fName" maxlength="60" placeholder="ex. Julie et Marc" autocomplete="off"></label>
+      <label>Adultes<input id="fCount" type="number" min="0" max="20" value="1" inputmode="numeric"></label>
+      <label>Enfants<input id="fKids" type="number" min="0" max="20" value="0" inputmode="numeric"></label>
+    </div>
+    <fieldset><legend>Arrivée</legend><div class="row">
+      <label>Jour<select id="aDay"></select></label>
+      <label>Moment<select id="aSlot"></select></label>
+    </div></fieldset>
+    <fieldset><legend>Départ</legend><div class="row">
+      <label>Jour<select id="dDay"></select></label>
+      <label>Moment<select id="dSlot"></select></label>
+    </div></fieldset>
+    <fieldset><legend>Ce que tu apportes</legend>
+      <div id="itemRows" style="display:grid;gap:8px"></div>
+      <div><button type="button" id="addItem">+ Ajouter quelque chose</button></div>
+    </fieldset>
+    <label>Un mot (régime, contrainte, covoiturage…)<textarea id="fNote" rows="2" maxlength="300"></textarea></label>
+    <div class="acts">
+      <button class="pri" type="submit" id="saveBtn">Enregistrer</button>
+      <button type="button" id="cancelEdit" hidden>Annuler la modification</button>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+  </form>
+</div></section>
+
+<footer class="band"><div class="wrap">Les réponses sont visibles par toutes les personnes qui ont le lien.</div></footer>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+/* ===== Configuration du projet Firebase ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyAMp1kCJsvWwWoP10EYee_gMiwlf1X3reo",
+  authDomain: "montbard-2027.firebaseapp.com",
+  projectId: "montbard-2027",
+  storageBucket: "montbard-2027.firebasestorage.app",
+  messagingSenderId: "798442677168",
+  appId: "1:798442677168:web:82509679afa7efb681ac75"
+};
+/* =========================================================================== */
+
+{
+const DAYS=[['2026-12-28','lun. 28 déc.','lun 28'],['2026-12-29','mar. 29 déc.','mar 29'],['2026-12-30','mer. 30 déc.','mer 30'],['2026-12-31','jeu. 31 déc.','jeu 31'],['2027-01-01','ven. 1er janv.','ven 1er'],['2027-01-02','sam. 2 janv.','sam 2'],['2027-01-03','dim. 3 janv.','dim 3']];
+const SLOTS=['matin','midi','après-midi','soir'];
+const CATS=['Boissons','Salé','Sucré','Matériel','Autre'];
+const NY=3;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let guests=[],canWrite=true,db=null,editing=null,loaded=false,confirmDel=null;
+
+/* fireworks */
+(()=>{const cols=['#ff7a59','#7be3c6','#b9a6ff','#ffd1e0'];const bursts=[[120,110,80,0],[285,80,62,1],[300,215,48,2],[150,225,36,3],[215,150,22,0]];let s='';
+for(const [x,y,r,c] of bursts){const n=r>40?18:12;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,r1=r*.3,cs=Math.cos(a),sn=Math.sin(a);
+s+=`<line x1="${(x+cs*r1).toFixed(1)}" y1="${(y+sn*r1).toFixed(1)}" x2="${(x+cs*r).toFixed(1)}" y2="${(y+sn*r).toFixed(1)}" stroke="${cols[c]}" stroke-width="${r>40?3:2}" stroke-linecap="round"/>`;
+s+=`<circle cx="${(x+cs*(r+7)).toFixed(1)}" cy="${(y+sn*(r+7)).toFixed(1)}" r="2.2" fill="${cols[(c+1)%4]}"/>`}}
+s+=`<path d="M120 300 Q118 220 120 140" stroke="#ff7a59" stroke-opacity=".35" stroke-width="2" fill="none" stroke-dasharray="3 7"/><path d="M285 300 Q290 200 285 105" stroke="#7be3c6" stroke-opacity=".35" stroke-width="2" fill="none" stroke-dasharray="3 7"/>`;
+$('fw').innerHTML=s})();
+
+/* form selects */
+const dayOpts=DAYS.map((d,i)=>`<option value="${i}">${d[1]}</option>`).join('');
+const slotOpts=SLOTS.map((s,i)=>`<option value="${i}">${s}</option>`).join('');
+$('aDay').innerHTML=dayOpts;$('dDay').innerHTML=dayOpts;$('aSlot').innerHTML=slotOpts;$('dSlot').innerHTML=slotOpts;
+function resetForm(){editing=null;$('fName').value='';$('fCount').value=1;$('fKids').value=0;$('aDay').value=NY;$('aSlot').value=2;$('dDay').value=NY+1;$('dSlot').value=2;$('fNote').value='';$('itemRows').innerHTML='';addItemRow();$('formTitle').textContent='Ta venue';$('cancelEdit').hidden=true;$('saveBtn').textContent='Enregistrer'}
+function addItemRow(t='',c='Boissons'){const d=document.createElement('div');d.className='item';
+d.innerHTML=`<input aria-label="Ce que tu apportes" maxlength="80" placeholder="ex. 2 bouteilles de crémant"><select aria-label="Catégorie">${CATS.map(x=>`<option>${x}</option>`).join('')}</select><button type="button" aria-label="Retirer">✕</button>`;
+d.querySelector('input').value=t;d.querySelector('select').value=CATS.includes(c)?c:'Autre';d.querySelector('button').onclick=()=>d.remove();$('itemRows').appendChild(d)}
+$('addItem').onclick=()=>addItemRow();
+$('cancelEdit').onclick=()=>{resetForm();setMsg('')};
+resetForm();
+
+const idx=g=>[DAYS.findIndex(d=>d[0]===g.arr?.d)*4+(g.arr?.s|0),DAYS.findIndex(d=>d[0]===g.dep?.d)*4+(g.dep?.s|0)];
+const when=p=>{const d=DAYS.find(x=>x[0]===p?.d);return d?`${d[1]}, ${SLOTS[p.s|0]}`:'?'};
+const ad=g=>Math.max(0,Number(g.n)||0),kid=g=>Math.max(0,Number(g.k)||0),ppl=g=>Math.max(1,ad(g)+kid(g));
+const compo=g=>[ad(g)?`${ad(g)} adulte${ad(g)>1?'s':''}`:'',kid(g)?`${kid(g)} enfant${kid(g)>1?'s':''}`:''].filter(Boolean).join(', ');
+function setMsg(t,err){$('msg').textContent=t;$('msg').className='msg'+(err?' err':'')}
+
+function render(){
+  const editable=canWrite;
+  const st=$('status');
+  st.querySelector('span').textContent=!loaded?'Chargement…':guests.length?`${guests.length} réponse${guests.length>1?'s':''}, mises à jour en direct`:'En attente des premières réponses';
+  const valid=guests.filter(g=>{const [a,d]=idx(g);return a>=0&&d>=a});
+  $('fPeople').textContent=guests.reduce((s,g)=>s+ppl(g),0);
+  const nk=guests.reduce((s,g)=>s+kid(g),0);$('fPeopleTxt').textContent=nk?`personnes attendues, dont ${nk} enfant${nk>1?'s':''}`:'personnes attendues';
+  const nySlot=NY*4+3;
+  $('fNY').textContent=valid.filter(g=>{const [a,d]=idx(g);return a<=nySlot&&d>=nySlot}).reduce((s,g)=>s+ppl(g),0);
+  $('fItems').textContent=guests.reduce((s,g)=>s+(g.items||[]).length,0);
+
+  /* timeline */
+  if(!loaded){}else if(!valid.length){$('tl').innerHTML='<div class="empty" style="grid-column:1/-1">Personne n\'a encore répondu. Sois le premier ou la première, en bas de la page.</div>';$('nights').innerHTML=''}
+  else{
+    let lo=2,hi=4;for(const g of valid){const [a,d]=idx(g);lo=Math.min(lo,a>>2);hi=Math.max(hi,d>>2)}
+    const n=hi-lo+1,tot=n*4;
+    let h=`<div></div><div class="days" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${DAYS.slice(lo,hi+1).map((d,i)=>`<span class="${lo+i===NY?'ny':''}">${d[2]}</span>`).join('')}</div>`;
+    const sorted=[...valid].sort((x,y)=>idx(x)[0]-idx(y)[0]);
+    for(const g of sorted){const [a,d]=idx(g);
+      h+=`<div class="who" title="${esc(g.name)}">${esc(g.name)} ${ppl(g)>1?`<small>×${ppl(g)}</small>`:''}</div><div class="track" style="--dw:${100/n}%"><div class="bar" style="left:${(a-lo*4)/tot*100}%;width:${(d-a+1)/tot*100}%" title="${esc(when(g.arr))} → ${esc(when(g.dep))}"></div></div>`}
+    $('tl').innerHTML=h;
+    const nights=[];for(let i=lo;i<hi;i++){const c=valid.filter(g=>{const [a,d]=idx(g);return a<=i*4+3&&d>=(i+1)*4}).reduce((s,g)=>s+ppl(g),0);nights.push([i,c])}
+    const mx=Math.max(1,...nights.map(x=>x[1]));
+    $('nights').innerHTML=nights.map(([i,c])=>`<div class="night"><span>${DAYS[i][2]} → ${DAYS[i+1][2]}</span><div class="b"><i style="width:${c/mx*100}%"></i></div><span class="n">${c}</span></div>`).join('');
+  }
+
+  /* items */
+  if(loaded){const by={};for(const g of guests)for(const it of g.items||[]){const c=CATS.includes(it.c)?it.c:'Autre';(by[c]=by[c]||[]).push([it.t,g.name])}
+    const keys=CATS.filter(c=>by[c]);
+    $('items').innerHTML=keys.length?keys.map(c=>`<div class="cat"><h3>${c} (${by[c].length})</h3><ul>${by[c].map(([t,w])=>`<li>${esc(t)} <small>· ${esc(w)}</small></li>`).join('')}</ul></div>`).join(''):'<div class="empty">Rien pour l\'instant.</div>'}
+
+  /* cards */
+  if(loaded){$('cards').innerHTML=guests.length?guests.map(g=>`<div class="card"><h3>${esc(g.name)}${ppl(g)>1||kid(g)?` <small style="color:var(--mute);font-weight:400">(${compo(g)})</small>`:''}</h3>
+    <p>Arrive ${esc(when(g.arr))}<br>Repart ${esc(when(g.dep))}</p>
+    ${(g.items||[]).length?`<div class="chips">${g.items.map(it=>`<span>${esc(it.t)}</span>`).join('')}</div>`:''}
+    ${g.note?`<p>${esc(g.note)}</p>`:''}
+    ${editable?`<div class="acts"><button type="button" data-ed="${esc(g.id)}">Modifier</button><button type="button" class="${confirmDel===g.id?'warn':''}" data-del="${esc(g.id)}">${confirmDel===g.id?'Confirmer la suppression':'Supprimer'}</button></div>`:''}</div>`).join(''):'<div class="empty">Aucune réponse pour l\'instant.</div>'}
+
+  $('f').hidden=!editable;
+  const note=$('formNote');
+  if(!canWrite){note.hidden=false;note.textContent='Tu peux consulter la page, mais ton accès ne permet pas d\'enregistrer. Demande à l\'organisateur de te donner les droits de modification.'}
+  else note.hidden=true;
+}
+
+$('cards').addEventListener('click',async e=>{
+  const ed=e.target.closest('[data-ed]'),del=e.target.closest('[data-del]');
+  if(ed){const g=guests.find(x=>x.id===ed.dataset.ed);if(!g)return;editing=g.id;
+    $('fName').value=g.name||'';$('fCount').value=ad(g);$('fKids').value=kid(g);
+    const [a,d]=idx(g);if(a>=0){$('aDay').value=a>>2;$('aSlot').value=a&3}if(d>=0){$('dDay').value=d>>2;$('dSlot').value=d&3}
+    $('fNote').value=g.note||'';$('itemRows').innerHTML='';(g.items||[]).forEach(it=>addItemRow(it.t,it.c));if(!(g.items||[]).length)addItemRow();
+    $('formTitle').textContent='Modifier : '+(g.name||'');$('cancelEdit').hidden=false;$('saveBtn').textContent='Enregistrer les modifications';setMsg('');
+    $('formBand').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$('fName').focus({preventScroll:true})}
+  if(del){const id=del.dataset.del;if(confirmDel!==id){confirmDel=id;render();return}
+    confirmDel=null;try{await deleteDoc(doc(db,'guests',id));if(editing===id)resetForm()}catch(err){fail(err)}}
+});
+
+function fail(err){if(err?.code==='permission-denied'){canWrite=false;render();setMsg('Les réponses sont closes : plus de modification possible.',true)}
+  else if(err?.code==='resource-exhausted')setMsg('Trop de demandes aujourd\'hui, réessaie demain.',true);
+  else setMsg('Ça n\'a pas marché, réessaie dans un instant.',true)}
+
+$('f').addEventListener('submit',async e=>{e.preventDefault();if(!db){setMsg('Connexion indisponible.',true);return}
+  const name=$('fName').value.trim();if(!name){setMsg('Indique ton nom.',true);$('fName').focus();return}
+  const nA=Math.min(20,Math.max(0,parseInt($('fCount').value)||0)),nK=Math.min(20,Math.max(0,parseInt($('fKids').value)||0));
+  if(!(nA+nK)){setMsg('Indique au moins une personne.',true);$('fCount').focus();return}
+  const a=+$('aDay').value*4+ +$('aSlot').value,d=+$('dDay').value*4+ +$('dSlot').value;
+  if(d<a){setMsg('Le départ doit être après l\'arrivée.',true);return}
+  const items=[...$('itemRows').children].map(r=>({t:r.querySelector('input').value.trim(),c:r.querySelector('select').value})).filter(x=>x.t);
+  const old=editing?guests.find(x=>x.id===editing):null;
+  const body={name,n:nA,k:nK,arr:{d:DAYS[a>>2][0],s:a&3},dep:{d:DAYS[d>>2][0],s:d&3},items,note:$('fNote').value.trim(),created:old?.created||Date.now(),updated:Date.now()};
+  $('saveBtn').disabled=true;
+  const key=slug(name);const prev=guests.find(x=>x.id===key);if(prev&&!old)body.created=prev.created||body.created;
+  try{await setDoc(doc(db,'guests',key),body);if(editing&&editing!==key)await deleteDoc(doc(db,'guests',editing));resetForm();setMsg(prev&&!old?'Réponse existante au même nom remplacée.':'C\'est noté, merci !')}
+  catch(err){fail(err)}finally{$('saveBtn').disabled=false}
+});
+
+function slug(s){return (s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80))||'sans-nom'}
+
+render();
+
+(()=>{
+  const st=t=>$('status').querySelector('span').textContent=t;
+  if(Object.values(firebaseConfig).includes('COLLER_ICI')){canWrite=false;loaded=true;render();st('Configuration Firebase manquante');return}
+  try{db=getFirestore(initializeApp(firebaseConfig))}catch(err){canWrite=false;loaded=true;render();st('Configuration Firebase invalide');return}
+  const timer=setTimeout(()=>{if(!loaded)st('Les réponses ne se chargent pas encore…')},10000);
+  onSnapshot(collection(db,'guests'),{includeMetadataChanges:false},s=>{guests=s.docs.map(x=>({id:x.id,...x.data()})).sort((x,y)=>(x.created||0)-(y.created||0));loaded=true;clearTimeout(timer);render()},
+    ()=>{clearTimeout(timer);loaded=true;render();st('Réponses indisponibles pour le moment')});
+})();
+}
+</script>
+</body>
+</html>
