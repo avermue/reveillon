@@ -79,7 +79,7 @@ footer{color:var(--mute);font-size:13px}
 <section class="band"><div class="wrap hero">
   <div>
     <h1>Le réveillon, qui vient&nbsp;?</h1>
-    <p>Indique quand tu arrives, quand tu repars et ce que tu apportes. Pour changer ta réponse, remets simplement le même nom : elle remplace l'ancienne. Réponses possibles jusqu'au 1er janvier inclus.</p>
+    <p>Indique quand tu arrives, quand tu repars et ce que tu apportes. Pour changer ta réponse, remets simplement le même nom : elle remplace l'ancienne. Arrivée possible dès le 30 décembre après-midi. Réponses possibles jusqu'au 1er janvier inclus.</p>
     <div class="status" id="status"><i></i><span>Chargement…</span></div>
     <div class="figs">
       <div><b id="fPeople">0</b><span id="fPeopleTxt">personnes attendues</span></div>
@@ -154,10 +154,12 @@ const firebaseConfig = {
 /* =========================================================================== */
 
 {
-const DAYS=[['2026-12-31','jeu. 31 déc.','jeu 31'],['2027-01-01','ven. 1er janv.','ven 1er'],['2027-01-02','sam. 2 janv.','sam 2'],['2027-01-03','dim. 3 janv.','dim 3']];
+const DAYS=[['2026-12-30','mer. 30 déc.','mer 30'],['2026-12-31','jeu. 31 déc.','jeu 31'],['2027-01-01','ven. 1er janv.','ven 1er'],['2027-01-02','sam. 2 janv.','sam 2'],['2027-01-03','dim. 3 janv.','dim 3']];
 const SLOTS=['matin','midi','après-midi','soir'];
 const CATS=['Boissons','Salé','Sucré','Matériel','Autre'];
-const NY=0;
+const NY=1;
+/* Le 30 décembre, arrivée possible seulement l'après-midi ou le soir */
+function syncSlots(){for(const [day,slot] of [['aDay','aSlot'],['dDay','dSlot']]){const first=$(day).value==='0';for(const o of $(slot).options)o.disabled=first&&+o.value<2;if(first&&+$(slot).value<2)$(slot).value=2}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -177,12 +179,13 @@ $('fw').innerHTML=s})();
 const dayOpts=DAYS.map((d,i)=>`<option value="${i}">${d[1]}</option>`).join('');
 const slotOpts=SLOTS.map((s,i)=>`<option value="${i}">${s}</option>`).join('');
 $('aDay').innerHTML=dayOpts;$('dDay').innerHTML=dayOpts;$('aSlot').innerHTML=slotOpts;$('dSlot').innerHTML=slotOpts;
-function resetForm(){editing=null;$('fName').value='';$('fCount').value=1;$('fKids').value=0;$('aDay').value=NY;$('aSlot').value=2;$('dDay').value=NY+1;$('dSlot').value=2;$('itemRows').innerHTML='';defaultRows();$('formTitle').textContent='Ta venue';$('cancelEdit').hidden=true;$('saveBtn').textContent='Enregistrer'}
+function resetForm(){editing=null;$('fName').value='';$('fCount').value=1;$('fKids').value=0;$('aDay').value=NY;$('aSlot').value=2;$('dDay').value=NY+1;$('dSlot').value=2;$('itemRows').innerHTML='';defaultRows();$('formTitle').textContent='Ta venue';syncSlots();$('cancelEdit').hidden=true;$('saveBtn').textContent='Enregistrer'}
 function defaultRows(){addItemRow('','Salé','ex. une quiche');addItemRow('','Boissons','ex. 2 bouteilles de crémant')}
 function addItemRow(t='',c='Autre',ph='ex. des guirlandes'){const d=document.createElement('div');d.className='item';
 d.innerHTML=`<input aria-label="Ce que tu apportes" maxlength="80" placeholder="${ph}"><select aria-label="Catégorie">${CATS.map(x=>`<option>${x}</option>`).join('')}</select><button type="button" aria-label="Retirer">✕</button>`;
 d.querySelector('input').value=t;d.querySelector('select').value=CATS.includes(c)?c:'Autre';d.querySelector('button').onclick=()=>d.remove();$('itemRows').appendChild(d)}
 $('addItem').onclick=()=>addItemRow();
+$('aDay').addEventListener('change',syncSlots);$('dDay').addEventListener('change',syncSlots);
 $('cancelEdit').onclick=()=>{resetForm();setMsg('')};
 resetForm();
 
@@ -207,7 +210,7 @@ function render(){
   /* timeline */
   if(!loaded){}else if(!valid.length){$('tl').innerHTML='<div class="empty" style="grid-column:1/-1">Personne n\'a encore répondu. Sois le premier ou la première, en bas de la page.</div>';$('nights').innerHTML=''}
   else{
-    let lo=0,hi=1;for(const g of valid){const [a,d]=idx(g);lo=Math.min(lo,a>>2);hi=Math.max(hi,d>>2)}
+    let lo=1,hi=2;for(const g of valid){const [a,d]=idx(g);lo=Math.min(lo,a>>2);hi=Math.max(hi,d>>2)}
     const n=hi-lo+1,tot=n*4;
     let h=`<div></div><div class="days" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${DAYS.slice(lo,hi+1).map((d,i)=>`<span class="${lo+i===NY?'ny':''}">${d[2]}</span>`).join('')}</div>`;
     const sorted=[...valid].sort((x,y)=>idx(x)[0]-idx(y)[0]);
@@ -240,7 +243,7 @@ $('cards').addEventListener('click',async e=>{
   const ed=e.target.closest('[data-ed]'),del=e.target.closest('[data-del]');
   if(ed){const g=guests.find(x=>x.id===ed.dataset.ed);if(!g)return;editing=g.id;
     $('fName').value=g.name||'';$('fCount').value=ad(g);$('fKids').value=kid(g);
-    const [a,d]=idx(g);if(a>=0){$('aDay').value=a>>2;$('aSlot').value=a&3}if(d>=0){$('dDay').value=d>>2;$('dSlot').value=d&3}
+    const [a,d]=idx(g);if(a>=0){$('aDay').value=a>>2;$('aSlot').value=a&3}if(d>=0){$('dDay').value=d>>2;$('dSlot').value=d&3}syncSlots();
     $('itemRows').innerHTML='';(g.items||[]).forEach(it=>addItemRow(it.t,it.c));if(!(g.items||[]).length)defaultRows();
     $('formTitle').textContent='Modifier : '+(g.name||'');$('cancelEdit').hidden=false;$('saveBtn').textContent='Enregistrer les modifications';setMsg('');
     $('formBand').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$('fName').focus({preventScroll:true})}
@@ -257,6 +260,7 @@ $('f').addEventListener('submit',async e=>{e.preventDefault();if(!db){setMsg('Co
   const nA=Math.min(20,Math.max(0,parseInt($('fCount').value)||0)),nK=Math.min(20,Math.max(0,parseInt($('fKids').value)||0));
   if(!(nA+nK)){setMsg('Indique au moins une personne.',true);$('fCount').focus();return}
   const a=+$('aDay').value*4+ +$('aSlot').value,d=+$('dDay').value*4+ +$('dSlot').value;
+  if(a<2){setMsg('Le 30 décembre, on ne peut arriver qu\'à partir de l\'après-midi.',true);return}
   if(d<a){setMsg('Le départ doit être après l\'arrivée.',true);return}
   const items=[...$('itemRows').children].map(r=>({t:r.querySelector('input').value.trim(),c:r.querySelector('select').value})).filter(x=>x.t);
   const old=editing?guests.find(x=>x.id===editing):null;
