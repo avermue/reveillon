@@ -155,7 +155,7 @@ const firebaseConfig = {
 {
 const DAYS=[['2026-12-30','mer. 30 déc.','mer 30'],['2026-12-31','jeu. 31 déc.','jeu 31'],['2027-01-01','ven. 1er janv.','ven 1er'],['2027-01-02','sam. 2 janv.','sam 2'],['2027-01-03','dim. 3 janv.','dim 3']];
 const SLOTS=['matin','midi','après-midi','soir'];
-const CATS=['Boissons','Salé','Sucré','Matériel','Autre'];
+const CATS=['Boissons','Salé','Sucré'];
 const NY=1;
 /* Le 30 décembre, arrivée possible seulement l'après-midi ou le soir */
 function syncSlots(){for(const [day,slot] of [['aDay','aSlot'],['dDay','dSlot']]){const first=$(day).value==='0';for(const o of $(slot).options)o.disabled=first&&+o.value<2;if(first&&+$(slot).value<2)$(slot).value=2}}
@@ -180,9 +180,9 @@ const slotOpts=SLOTS.map((s,i)=>`<option value="${i}">${s}</option>`).join('');
 $('aDay').innerHTML=dayOpts;$('dDay').innerHTML=dayOpts;$('aSlot').innerHTML=slotOpts;$('dSlot').innerHTML=slotOpts;
 function resetForm(){editing=null;$('fName').value='';$('fCount').value=1;$('fKids').value=0;$('aDay').value=NY;$('aSlot').value=2;$('dDay').value=NY+1;$('dSlot').value=2;$('itemRows').innerHTML='';defaultRows();$('formTitle').textContent='Ta venue';syncSlots();$('cancelEdit').hidden=true;$('saveBtn').textContent='Enregistrer'}
 function defaultRows(){addItemRow('','Salé','ex. une quiche');addItemRow('','Boissons','ex. 2 bouteilles de crémant')}
-function addItemRow(t='',c='Autre',ph='ex. des guirlandes'){const d=document.createElement('div');d.className='item';
+function addItemRow(t='',c='Salé',ph='ex. des chips'){const d=document.createElement('div');d.className='item';
 d.innerHTML=`<input aria-label="Ce que tu apportes" maxlength="80" placeholder="${ph}"><select aria-label="Catégorie">${CATS.map(x=>`<option>${x}</option>`).join('')}</select><button type="button" aria-label="Retirer">✕</button>`;
-d.querySelector('input').value=t;d.querySelector('select').value=CATS.includes(c)?c:'Autre';d.querySelector('button').onclick=()=>d.remove();$('itemRows').appendChild(d)}
+d.querySelector('input').value=t;d.querySelector('select').value=CATS.includes(c)?c:'Salé';d.querySelector('button').onclick=()=>d.remove();$('itemRows').appendChild(d)}
 $('addItem').onclick=()=>addItemRow();
 $('aDay').addEventListener('change',syncSlots);$('dDay').addEventListener('change',syncSlots);
 $('cancelEdit').onclick=()=>{resetForm();setMsg('')};
@@ -223,7 +223,7 @@ function render(){
 
   /* items */
   if(loaded){const by={};for(const g of guests)for(const it of g.items||[]){const c=CATS.includes(it.c)?it.c:'Autre';(by[c]=by[c]||[]).push([it.t,g.name])}
-    const keys=CATS.filter(c=>by[c]);
+    const keys=[...CATS,'Autre'].filter(c=>by[c]);
     $('items').innerHTML=keys.length?keys.map(c=>`<div class="cat"><h3>${c} (${by[c].length})</h3><ul>${by[c].map(([t,w])=>`<li>${esc(t)} <small>· ${esc(w)}</small></li>`).join('')}</ul></div>`).join(''):'<div class="empty">Rien pour l\'instant.</div>'}
 
   /* cards */
